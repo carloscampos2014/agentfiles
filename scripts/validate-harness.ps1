@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Valida se o harness de um projeto está completo e atualizado.
     Verifica arquivos esperados, placeholders não substituídos e JSON inválido.
@@ -58,6 +58,57 @@ function Check-Json([string]$path, [string]$label) {
     }
     catch {
         $script:errors.Add("JSON inválido: $path — $($_.Exception.Message)")
+    }
+}
+
+$validHookTriggers = @("SessionStart", "Stop", "PreToolUse", "PostToolUse", "PreTaskExec", "PostTaskExec", "UserPromptSubmit", "PostFileCreate", "PostFileSave", "PostFileDelete")
+
+function Check-Hook([string]$path, [string]$label) {
+    # Valida um hook do Kiro além do JSON: schema v1, trigger na lista
+    # oficial, action completa e matcher como regex válida.
+    $full = Join-Path $ProjectPath $path
+    if (-not (Test-Path $full)) { return }
+    try {
+        $hookJson = Get-Content $full -Raw | ConvertFrom-Json
+        $script:oks.Add("JSON válido: $label")
+    }
+    catch {
+        $script:errors.Add("JSON inválido: $path — $($_.Exception.Message)")
+        return
+    }
+    if ($hookJson.version -ne "v1") {
+        $script:errors.Add("$label`: version deve ser 'v1' (formato do Kiro IDE 1.0+)")
+    }
+    foreach ($hook in $hookJson.hooks) {
+        $hname = if ($hook.name) { $hook.name } else { "(sem nome)" }
+        if (-not $hook.name) { $script:errors.Add("$label`: hook sem 'name'") }
+        if (-not $hook.trigger) {
+            $script:errors.Add("$label ($hname): sem 'trigger'")
+            continue
+        }
+        if ($validHookTriggers -notcontains $hook.trigger) {
+            $script:errors.Add("$label ($hname): trigger inválido '$($hook.trigger)' — válidos: $($validHookTriggers -join ', ')")
+        }
+        if (-not $hook.action) {
+            $script:errors.Add("$label ($hname): sem 'action'")
+            continue
+        }
+        if ($hook.action.type -notin @("command", "agent")) {
+            $script:errors.Add("$label ($hname): action.type inválido '$($hook.action.type)' — use 'command' ou 'agent'")
+        }
+        if ($hook.action.type -eq "command" -and -not $hook.action.command) {
+            $script:errors.Add("$label ($hname): action 'command' sem 'command'")
+        }
+        if ($hook.action.type -eq "agent" -and -not $hook.action.prompt) {
+            $script:errors.Add("$label ($hname): action 'agent' sem 'prompt'")
+        }
+        if ($hook.matcher) {
+            try { [regex]::new($hook.matcher) | Out-Null }
+            catch { $script:errors.Add("$label ($hname): matcher não é regex válida — $($_.Exception.Message)") }
+            if ($hook.matcher.Contains('\\') -and -not $hook.matcher.Contains('[/\\]')) {
+                $script:warnings.Add("$label ($hname): matcher exige barra invertida ('\') — pode não casar com caminhos com '/'")
+            }
+        }
     }
 }
 
@@ -128,10 +179,10 @@ if ($hasKiro) {
     }
 
     # Hooks obrigatórios
-    $requiredHooks = @("guardrails-pre-write", "build-test-on-stop", "pre-task-spec-check", "validate-task-completion", "session-summary", "harness-retrospective")
+    $requiredHooks = @("guardrails-pre-write", "build-test-on-stop", "pre-task-spec-check", "validate-task-completion", "session-summary", "harness-retrospective", "missing-test-alert")
     foreach ($h in $requiredHooks) {
         $hookPath = Check-File ".kiro\hooks\$h.json" "hook/$h"
-        if ($hookPath) { Check-Json ".kiro\hooks\$h.json" "hook/$h" }
+        if ($hookPath) { Check-Hook ".kiro\hooks\$h.json" "hook/$h" }
     }
 
     # Knowledge e quality

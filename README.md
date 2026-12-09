@@ -108,6 +108,8 @@ Ver [`docs/INSTALACAO.md`](docs/INSTALACAO.md) para instruções detalhadas por 
     └── bootstrap-from-code/SKILL.md  lê código existente e gera comando bootstrap
 ```
 
+> Requer **Kiro IDE 1.0+**: os hooks usam o formato `.kiro/hooks/*.json` (schema v1). Após o bootstrap, recarregue a janela do Kiro ou abra uma nova sessão para os hooks carregarem.
+
 Steerings globais instalados em `~/.kiro/steering/` (disponíveis em todos os projetos):
 `engineering-standards`, `workflow-aprovacao`, `workflow-desenvolvimento`, `graphify`, `continuar-de-onde-paramos`
 
