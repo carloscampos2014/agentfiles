@@ -77,9 +77,9 @@ Build: ✅ | Testes: ✅ N passando
 
 ## session-summary.json
 
-**Evento:** `Stop`
+**Evento:** `UserPromptSubmit`
 **Tipo:** `agent`
-**Quando dispara:** Ao encerrar cada sessão
+**Quando dispara:** A cada mensagem enviada (avalia se há conteúdo suficiente para resumir)
 
 **O que faz:** Gera um resumo da sessão e salva em `.kiro/knowledge/sessions/YYYY-MM-DD-HH-resumo.md`
 

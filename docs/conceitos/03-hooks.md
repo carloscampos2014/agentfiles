@@ -168,5 +168,5 @@ Valores: `allow`, `deny`, `ask`
 | `build-test-on-stop` | Stop | agent | Roda build+testes ao encerrar |
 | `pre-task-spec-check` | PreTaskExec | agent | Lê spec antes da task |
 | `validate-task-completion` | PostTaskExec | agent | Valida fidelidade ao spec |
-| `session-summary` | Stop | agent | Salva resumo da sessão |
+| `session-summary` | UserPromptSubmit | agent | Salva resumo da sessão |
 | `missing-test-alert` | PostFileCreate | agent | Alerta ao criar arquivo sem teste |

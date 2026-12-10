@@ -8,6 +8,18 @@ uma knowledge base persistente por projeto.
 
 ---
 
+## Requisitos
+
+- **Kiro IDE 1.0 ou superior** — os hooks usam o formato `.kiro/hooks/*.json` (schema v1),
+  introduzido no Kiro 1.0. Em versões 0.x esse formato é ignorado (lá os hooks usavam
+  arquivos `.kiro.hook` com outro formato).
+- **Recarregar após o bootstrap** — os hooks são carregados quando uma sessão começa.
+  Se o Kiro já estava aberto quando o bootstrap copiou os arquivos, recarregue a janela
+  (`Ctrl+Shift+P` → `Reload Window`) ou abra uma nova sessão de chat.
+- **Onde conferir** — os hooks aparecem na seção **Agent Hooks** do painel do Kiro.
+  Se não aparecem lá, rode `.\scripts\validate-harness.ps1` no projeto para checar
+  se os arquivos existem e se o JSON/trigger/matcher são válidos.
+
 ## Estrutura que o harness cria
 
 ```
@@ -110,7 +122,7 @@ $env:FIGMA_API_KEY  = "figd_..."
 | `build-test-on-stop` | Ao encerrar sessão | Roda build + testes |
 | `pre-task-spec-check` | Antes de iniciar task | Lê spec e confirma escopo |
 | `validate-task-completion` | Após concluir task | Valida critérios de aceite |
-| `session-summary` | Ao encerrar sessão | Salva resumo em knowledge/sessions/ |
+| `session-summary` | A cada mensagem enviada | Avalia e salva resumo em knowledge/sessions/ |
 | `missing-test-alert` | Ao criar arquivo .cs/.ts/.py | Alerta se não há teste correspondente |
 
 ### Adicionar hook de stack específica (.NET)
@@ -170,7 +182,7 @@ Atualizar `INDEX.md` após cada novo artefato.
 5. Agente implementa task por task
 6. Hook valida cada task concluída
 7. Agente faz commit e PR
-8. Ao encerrar → hook salva resumo da sessão
+8. Durante a sessão → hook avalia e salva o resumo ao acumular conteúdo
 ```
 
 ---
